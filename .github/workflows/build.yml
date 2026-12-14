@@ -23,13 +23,14 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
       - name: Check backend syntax
-        run: python3 -m py_compile main.py bin/difm
+        run: python3 -m py_compile main.py bin/difm py_modules/difm_mpris.py
       - name: Package
         run: |
           mkdir -p out/decky-difm/dist out/decky-difm/bin
-          cp plugin.json main.py package.json README.md LICENSE out/decky-difm/
+          cp plugin.json main.py package.json README.md LICENSE THIRD_PARTY_NOTICES.md out/decky-difm/
           cp dist/index.js out/decky-difm/dist/
           cp bin/difm out/decky-difm/bin/
+          cp -r py_modules out/decky-difm/py_modules
           (cd out && zip -r ../decky-difm.zip decky-difm)
       - uses: actions/upload-artifact@v4
         with:

@@ -14,6 +14,8 @@ command controls the same player.
 * Volume, stream quality (MP3 320, AAC 128, AAC-HE 64), sleep timer (15 min to 90 min)
 * Auto-reconnect when the stream drops, optional resume of the last channel at startup
 * Desktop Mode control through the `difm` CLI
+* Shows up as an MPRIS media player: media keys, KDE/desktop media controls and Decky's *Music Control* can play/stop,
+  change channel (next/previous cycle through your favorites) and set volume, with artist/title/art metadata
 * Your listen key stays on the device: stored with mode 600, never sent anywhere but DI.FM, redacted from logs
 
 ## Install

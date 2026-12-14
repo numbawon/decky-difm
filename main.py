@@ -104,6 +104,7 @@ class Plugin:
         self.want_play = False
         self.supervisor: Optional[asyncio.Task] = None
         self.stderr_tail: list = []
+        self.mpris = None
         self.sleep_at: Optional[float] = None
         self.sleep_task: Optional[asyncio.Task] = None
 
@@ -118,6 +119,17 @@ class Plugin:
         except Exception as e:
             decky.logger.warning(f"control socket unavailable: {e}")
 
+        try:  # desktop/media-key integration; optional, never fatal
+            from difm_mpris import MprisServer  # type: ignore
+
+            self.mpris = MprisServer(self)
+            await self.mpris.start()
+        except Exception as e:
+            import traceback
+
+            decky.logger.warning(f"MPRIS unavailable: {e}\n{traceback.format_exc()}")
+            self.mpris = None
+
         await self._refresh_channels(force=False)
         decky.logger.info("DI.FM Player ready (key set: %s)", bool(self.listen_key))
         if self.settings.get("resume_on_boot") and self.settings.get("last_channel") and self.listen_key:
@@ -126,6 +138,8 @@ class Plugin:
     async def _unload(self):
         await self._stop_playback()
         self._cancel_sleep()
+        if self.mpris:
+            await self.mpris.stop()
         for t in self.bg_tasks:
             t.cancel()
         if self.server:
@@ -260,10 +274,48 @@ class Plugin:
         }
 
     async def _emit(self):
+        snap = self._snapshot()
+        if self.mpris:
+            try:
+                self.mpris.update(snap)
+            except Exception as e:
+                decky.logger.debug(f"mpris update failed: {e}")
         try:
-            await decky.emit("difm_state", self._snapshot())
+            await decky.emit("difm_state", snap)
         except Exception:
             pass
+
+    # ------------------------------------------------------------------ MPRIS controller (see py_modules/difm_mpris.py)
+    def _cycle_channel(self, step: int) -> Optional[str]:
+        favs = set(self.settings["favorites"])
+        pool = [c["key"] for c in self.channels if c["key"] in favs] or [c["key"] for c in self.channels]
+        if not pool:
+            return None
+        cur = self.channel["key"] if self.channel else None
+        if cur in pool:
+            return pool[(pool.index(cur) + step) % len(pool)]
+        return pool[0] if step > 0 else pool[-1]
+
+    async def mpris_play(self):
+        key = (self.channel or {}).get("key") or self.settings.get("last_channel") or self._cycle_channel(1)
+        if key:
+            await self.play(key)
+
+    async def mpris_stop(self):
+        await self.stop()
+
+    async def mpris_next(self):
+        key = self._cycle_channel(1)
+        if key:
+            await self.play(key)
+
+    async def mpris_previous(self):
+        key = self._cycle_channel(-1)
+        if key:
+            await self.play(key)
+
+    async def mpris_set_volume(self, volume: float):
+        await self.set_volume(int(round(volume * 100)))
 
     async def _set_state(self, state: str, error: Optional[str] = None):
         self.state, self.error = state, error

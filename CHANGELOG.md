@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+- MPRIS support: shows up as a media player in Desktop Mode / Decky "Music Control"; media keys, play/pause/stop, next/previous (favorites), volume, now-playing metadata
+- Bundles `dbus-next` (MIT) in `py_modules/`
+
 ## 0.2.1
 - Favorites use an open/filled heart (button in Now playing, heart marker in the channel list)
 
