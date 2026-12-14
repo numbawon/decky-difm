@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.1
+- Favorites use an open/filled heart (button in Now playing, heart marker in the channel list)
+
 ## 0.2.0
 - Sleep timer, channel artwork in the list, "Test listen key" button
 - Clear error when `ffplay` is missing

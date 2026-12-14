@@ -1,6 +1,6 @@
 {
   "name": "decky-difm",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "DI.FM premium player for Decky Loader (Game Mode QAM + Desktop Mode CLI)",
   "type": "module",
   "scripts": {

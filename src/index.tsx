@@ -10,7 +10,7 @@ import {
 } from "@decky/ui";
 import { addEventListener, removeEventListener, callable, definePlugin, toaster } from "@decky/api";
 import { useEffect, useMemo, useState } from "react";
-import { FaMusic, FaPlay, FaStop } from "react-icons/fa";
+import { FaHeart, FaMusic, FaPlay, FaRegHeart, FaStop } from "react-icons/fa";
 
 type Channel = { key: string; name: string; desc: string; img: string };
 type DifmState = {
@@ -207,11 +207,9 @@ function Content() {
           </PanelSectionRow>
           {st.channel && (
             <PanelSectionRow>
-              <ToggleField
-                label="Favorite"
-                checked={isFav}
-                onChange={async () => setSt(await toggleFavorite(st.channel!.key))}
-              />
+              <ButtonItem layout="below" onClick={async () => setSt(await toggleFavorite(st.channel!.key))}>
+                {isFav ? <FaHeart color="#ff5c7a" /> : <FaRegHeart />} {isFav ? "Favorited" : "Add to favorites"}
+              </ButtonItem>
             </PanelSectionRow>
           )}
         </PanelSection>
@@ -236,9 +234,9 @@ function Content() {
                     <FaMusic size={24} style={{ flexShrink: 0 }} />
                   )}
                   <span>
-                    {st.favorites.includes(c.key) ? "★ " : ""}
                     {st.channel?.key === c.key && active ? "▶ " : ""}
                     {c.name}
+                    {st.favorites.includes(c.key) && <FaHeart color="#ff5c7a" size={12} style={{ marginLeft: 6 }} />}
                   </span>
                 </div>
               </ButtonItem>
