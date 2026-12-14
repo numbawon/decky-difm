@@ -37,8 +37,10 @@
       "brace-expansion@2": "^2.1.7",
       "picomatch@2": "^2.3.2",
       "picomatch@4": "^4.0.4",
-      "minimatch@3": "^3.1.4",
-      "minimatch@9": "^9.0.7"
+      "minimatch@3": "^3.1.5",
+      "minimatch@9": "^11.0.8",
+      "glob@10": "^14.0.6",
+      "glob@7": "^14.0.6"
     }
   },
   "repository": {
