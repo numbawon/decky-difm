@@ -8,6 +8,12 @@ command controls the same player.
 > premium stream playlists that your own listen key unlocks. Those endpoints are not a documented API and may change.
 > You need an active **DI.FM Premium** subscription.
 
+<p align="center">
+  <img src="assets/screenshot-player.png" width="270" alt="Now playing with volume, sleep timer and favorite">
+  <img src="assets/screenshot-channels.png" width="270" alt="Channel list with artwork">
+  <img src="assets/screenshot-settings.png" width="270" alt="Settings: stream quality, resume, key tools">
+</p>
+
 ## Features
 * Browse and search all DI.FM channels (with artwork), favorites pinned to the top
 * Now-playing artist and title
