@@ -43,10 +43,10 @@ const testKey = callable<[], { ok: boolean; message: string }>("test_key");
 
 const SLEEP_OPTIONS = [
   { data: 0, label: "Off" },
-  { data: 15, label: "15 minutes" },
-  { data: 30, label: "30 minutes" },
+  { data: 15, label: "15 min" },
+  { data: 30, label: "30 min" },
   { data: 60, label: "1 hour" },
-  { data: 90, label: "90 minutes" },
+  { data: 90, label: "90 min" },
 ];
 
 const runKeyTest = async () => {
@@ -227,17 +227,17 @@ function Content() {
                 description={c.desc}
                 onClick={async () => setSt(await play(c.key))}
               >
-                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
                   {c.img ? (
                     <img src={c.img} loading="lazy" style={{ width: 32, height: 32, borderRadius: 4, objectFit: "cover", flexShrink: 0 }} />
                   ) : (
                     <FaMusic size={24} style={{ flexShrink: 0 }} />
                   )}
-                  <span>
+                  <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     {st.channel?.key === c.key && active ? "▶ " : ""}
                     {c.name}
-                    {st.favorites.includes(c.key) && <FaHeart color="#ff5c7a" size={12} style={{ marginLeft: 6 }} />}
                   </span>
+                  {st.favorites.includes(c.key) && <FaHeart color="#ff5c7a" size={12} style={{ flexShrink: 0 }} />}
                 </div>
               </ButtonItem>
             </PanelSectionRow>

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+- Sleep timer dropdown labels shortened so they no longer truncate
+- Channel rows stay on one line: long names end with an ellipsis, the favorite heart no longer wraps
+
 ## 0.3.0
 - MPRIS support: shows up as a media player in Desktop Mode / Decky "Music Control"; media keys, play/pause/stop, next/previous (favorites), volume, now-playing metadata
 - Bundles `dbus-next` (MIT) in `py_modules/`
