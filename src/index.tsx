@@ -57,6 +57,9 @@ const runKeyTest = async () => {
 
 const MAX_ROWS = 40;
 
+// the dropdown is narrow: short labels there, the full description underneath
+const SHORT_QUALITY: Record<string, string> = { premium_high: "MP3 320", premium: "AAC 128", premium_medium: "AAC 64" };
+
 function Content() {
   const [st, setSt] = useState<DifmState | null>(null);
   const [channels, setChannels] = useState<Channel[]>([]);
@@ -262,7 +265,8 @@ function Content() {
           <PanelSectionRow>
             <DropdownItem
               label="Stream quality"
-              rgOptions={Object.entries(st.qualities).map(([data, label]) => ({ data, label }))}
+              description={st.qualities[st.quality]}
+              rgOptions={Object.keys(st.qualities).map((data) => ({ data, label: SHORT_QUALITY[data] ?? data }))}
               selectedOption={st.quality}
               onChange={async (o) => setSt(await setQuality(o.data as string))}
             />
