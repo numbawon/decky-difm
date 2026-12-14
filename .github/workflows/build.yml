@@ -1,0 +1,42 @@
+name: build
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - name: Check backend syntax
+        run: python3 -m py_compile main.py bin/difm
+      - name: Package
+        run: |
+          mkdir -p out/decky-difm/dist out/decky-difm/bin
+          cp plugin.json main.py package.json README.md LICENSE out/decky-difm/
+          cp dist/index.js out/decky-difm/dist/
+          cp bin/difm out/decky-difm/bin/
+          (cd out && zip -r ../decky-difm.zip decky-difm)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: decky-difm
+          path: decky-difm.zip
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" decky-difm.zip --title "$GITHUB_REF_NAME" --generate-notes

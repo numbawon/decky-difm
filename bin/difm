@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""difm - control the DI.FM Player Decky plugin from a terminal (works in Desktop Mode).
+
+  difm list [text]      list/search channels
+  difm play <channel>   play a channel by key or name (e.g. trance, "chill out")
+  difm stop
+  difm status
+  difm vol [0-100]      show/set volume
+  difm key              set the listen key (read from a hidden prompt, never from argv)
+  difm test             check that DI.FM accepts the stored listen key
+  difm sleep [minutes]  stop playing after N minutes (0 = cancel)
+"""
+import getpass
+import json
+import os
+import socket
+import sys
+
+SOCK = f"/run/user/{os.getuid()}/decky-difm.sock"
+
+
+def rpc(**req):
+    s = socket.socket(socket.AF_UNIX)
+    s.settimeout(20)
+    try:
+        s.connect(SOCK)
+    except OSError:
+        sys.exit("difm: plugin backend not reachable. Is Decky Loader running and the DI.FM Player plugin installed?")
+    s.sendall((json.dumps(req) + "\n").encode())
+    data = b""
+    while not data.endswith(b"\n"):
+        chunk = s.recv(65536)
+        if not chunk:
+            break
+        data += chunk
+    s.close()
+    return json.loads(data)
+
+
+def show(st):
+    if "error" in st and "state" not in st:
+        sys.exit(f"difm: {st['error']}")
+    ch = st.get("channel") or {}
+    line = f"{st['state']}: {ch.get('name', '-')}"
+    if st.get("track"):
+        line += f"  |  {st['track']['artist']} - {st['track']['title']}"
+    line += f"  |  vol {st['volume']}%"
+    if st.get("error"):
+        line += f"  |  {st['error']}"
+    print(line)
+
+
+def main():
+    a = sys.argv[1:]
+    cmd = a[0] if a else "status"
+    if cmd == "list":
+        needle = " ".join(a[1:]).lower()
+        for c in rpc(cmd="channels"):
+            if not needle or needle in c["name"].lower() or needle in c["key"]:
+                print(f"{c['key']:<24} {c['name']}")
+    elif cmd == "play" and len(a) > 1:
+        want = " ".join(a[1:]).lower()
+        chans = rpc(cmd="channels")
+        hit = [c for c in chans if c["key"] == want] or [c for c in chans if c["name"].lower() == want] or [
+            c for c in chans if want in c["name"].lower() or want in c["key"]
+        ]
+        if not hit:
+            sys.exit(f"difm: no channel matching '{want}' (try: difm list)")
+        if len(hit) > 1:
+            sys.exit("difm: ambiguous: " + ", ".join(c["key"] for c in hit[:8]))
+        show(rpc(cmd="play", channel=hit[0]["key"]))
+    elif cmd == "stop":
+        show(rpc(cmd="stop"))
+    elif cmd == "status":
+        show(rpc(cmd="status"))
+    elif cmd in ("vol", "volume"):
+        show(rpc(cmd="volume", value=int(a[1])) if len(a) > 1 else rpc(cmd="status"))
+    elif cmd == "test":
+        r = rpc(cmd="test_key")
+        print(("OK: " if r.get("ok") else "FAILED: ") + r.get("message", ""))
+        sys.exit(0 if r.get("ok") else 1)
+    elif cmd == "sleep" and len(a) > 1:
+        show(rpc(cmd="sleep", minutes=int(a[1])))
+    elif cmd == "key":
+        key = getpass.getpass("DI.FM listen key: ")
+        show(rpc(cmd="set_key", key=key))
+    else:
+        print(__doc__)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,10 @@
+# Changelog
+
+## 0.2.0
+- Sleep timer, channel artwork in the list, "Test listen key" button
+- Clear error when `ffplay` is missing
+- `difm sleep` and `difm test` CLI commands
+- GPL-3.0-or-later license, CI build and release zip
+
+## 0.1.0
+- First working version: QAM player, background playback, favorites, quality selection, `difm` CLI
